@@ -194,7 +194,7 @@ void SpawnerConfig::PlayerConfig::LoadFromINIFile(CCINIClass* pINI, int index)
 	if (!pINI || index >= SPAWNER_MAX_PLAYERS)
 		return;
 
-	// Slots 9-10 ([Other8]/[Other9]) can be human: the network manager holds 9 connections
+	// Slots 9-12 ([Other8]..[Other11]) can be human: the network manager holds SPAWNER_MAX_PLAYERS - 1 connections
 	// (Spawner.Connections.cpp) and human house order is deterministic (Spawner.ExtraSlots.cpp).
 	const char* pSection = PlayerSectionArray[index];
 	const char* pMultiTag = MultiTagArray[index];

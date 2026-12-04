@@ -1,5 +1,5 @@
 /**
-*  yrpp-spawner – 10-player extension (prototype)
+*  yrpp-spawner – player-count extension: AI and human houses for players 9..SPAWNER_MAX_PLAYERS
 *
 *  How AI houses are created (ScenarioClass::AssignHouses, 0x687F10, gamemd 1.001):
 *
@@ -57,7 +57,7 @@ int ExtraSlots::NumUsed()
 *    00687F7A  ...                      ; candidate: pick unused node with the lowest value at +53h
 *    00687FA3  mov  byte ptr [esp+eax+28h], 1   ; mark picked node (+4: a push happened)
 *
-*  Nodes 8 and 9 would index past the 8-byte array into the name buffer at [esp+2Ch].
+*  Nodes 8 and above would index past the 8-byte array into the name buffer at [esp+2Ch].
 *  The flags are moved to HumanUsed[] below; the stack bytes are left untouched.
 */
 namespace
@@ -82,7 +82,7 @@ DEFINE_HOOK(0x687F72, ScenarioClass_AssignHouses_ReadHumanFlag, 0x6)
 /*
 *  The engine gives human houses out in ascending node colour; on equal colours the node
 *  that comes first in this machine's node list wins. The node list starts with the local
-*  player, so with a repeated colour (unavoidable with 9-10 humans and 8 MP colours) each
+*  player, so with a repeated colour (possible with more than 8 humans) each
 *  machine builds a different house order -> desync from frame 0.
 *
 *    00687F63  or  edx, -1                    ; best colour

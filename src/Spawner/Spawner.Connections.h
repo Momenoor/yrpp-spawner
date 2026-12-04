@@ -2,7 +2,7 @@
 
 class IPXManagerClass;
 
-// Moves IPXManagerClass to DLL memory so it can hold 9 connections (10 players).
+// Moves IPXManagerClass to DLL memory so it can hold SPAWNER_MAX_PLAYERS - 1 connections (12 players).
 // See Spawner.Connections.cpp.
 class IPXConnections
 {

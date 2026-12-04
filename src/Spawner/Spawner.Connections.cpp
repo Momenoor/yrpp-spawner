@@ -1,17 +1,17 @@
 ﻿/**
-*  yrpp-spawner â€“ 10-player extension: network connection list.
+*  yrpp-spawner – player-count extension: network connection list.
 *
 *  IPXManagerClass (global at 0xA8E9C0, 0xAC bytes) keeps one connection per remote
 *  player in IPXConnClass* Connection[7] at this+0x28 (NumConnections at this+0x44),
 *  so at most 8 humans can be connected. The array cannot grow in place.
 *
 *  Fix: the whole object moves into a DLL buffer with 0x30 spare bytes in front of it,
-*  and the connection array moves to this-0x30 (9 entries, -0x30..-0x0C):
+*  and the connection array moves to this-0x30 (SPAWNER_MAX_PLAYERS - 1 = 11 entries, -0x30..-0x08):
 *    - every 32-bit absolute reference to the object (0xA8E9C0..0xA8EA6B) is rewritten
 *      to the same offset in the new object (363 sites, all in .text);
 *    - every this-relative array access in the manager's methods has its 8-bit
 *      displacement changed from +0x28 to -0x30 (43 sites; same instruction length);
-*    - the two literal 7s (constructor clear count, Create_Connection limit) become 9.
+*    - the two literal 7s (constructor clear count, Create_Connection limit) become 11.
 *  All original bytes are checked first; if anything differs nothing is patched.
 *
 *  Tables generated from gamemd-spawn.exe (CnCNet) by scratchpad genipx.py.
@@ -472,7 +472,7 @@ namespace
 
 	/*
 	*  Per-connection tables of the multiplayer queue code, all sized for 7 remote players.
-	*  With 9 connections, entries 7 and 8 overwrite the globals that follow (seen as a
+	*  With more than 7 connections, entries 7.. overwrite the globals that follow (seen as a
 	*  load-wait stall: "Player ready" counted for only some players, then PORT_UNREACHABLE).
 	*
 	*    Timing   0xAFA358  7 x 0x18  last frame / max ahead / ... per connection (load wait,
@@ -481,7 +481,7 @@ namespace
 	*    Delay    0xA8DB7C  7 x 4     per-connection response delay (0x652110, 0x55D5D0); the
 	*                                 debug print walks it via ParallelBase (see above)
 	*
-	*  Each moves into a 9-entry DLL array; rows are { operand address, original value }.
+	*  Each moves into a DLL array of SPAWNER_MAX_PLAYERS - 1 entries; rows are { operand address, original value }.
 	*  Original values inside the table map to the same offset; End rows (loop bounds just
 	*  past the table) map to the same distance past the new end.
 	*/

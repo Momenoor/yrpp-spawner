@@ -61,7 +61,7 @@ DEFINE_HOOK(0x648EA8, WaitForPlayers_HideName, 0x6)
 	if ((Spawner::Enabled && Spawner::GetConfig()->QuickMatch) == false)
 	{
 		// Overwritten code: mov ecx, offset IPXManagerClass::Instance; push eax; call Connection_Name.
-		// Done here so it follows the 10-player relocation (Spawner.Connections.cpp).
+		// Done here so it follows the relocated network manager (Spawner.Connections.cpp).
 		GET(int, connectionId, EAX);
 		using ConnectionNameFn = DWORD(__thiscall*)(IPXManagerClass*, int);
 		R->EAX(reinterpret_cast<ConnectionNameFn>(0x540FC0)(IPXConnections::Instance(), connectionId));

@@ -256,7 +256,7 @@ bool Spawner::StartScenario(const char* pScenarioName)
 			}
 			else
 			{
-				// 9th/10th player: kept outside the engine's 8-wide arrays,
+				// 9th..12th player: kept outside the engine's 8-wide arrays,
 				// created by the ScenarioClass_AssignHouses_ExtraAISlots hook.
 				auto& extra = ExtraSlots::Slots[slotIndex - SPAWNER_ENGINE_SLOTS];
 				extra.Difficulty = pPlayerConfig->Difficulty;

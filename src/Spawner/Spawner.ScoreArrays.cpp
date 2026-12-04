@@ -1,11 +1,11 @@
 ﻿/**
-*  yrpp-spawner – 10-player extension: end-of-game score arrays.
+*  yrpp-spawner – player-count extension: end-of-game score arrays.
 *
 *  The engine keeps per-player score data in fixed 8-entry globals:
 *    0xA8D1FC  score entries, 8 x 0x70 bytes; 0xA8D57C/0xA8D580(count)/0xA8D58C(object) follow
 *    0xABF958  sorted entry pointers for the graphical score screen, 8 x 4; another global at 0xABF978
 *    0x89DF80  sorted entry pointers for the score dialog, 8 x 4; another global at 0x89DFA0
-*  With 10 players entry 9 overwrites the count and the object after it -> crash at 0x5C9917.
+*  With more than 8 players entry 8.. overwrites the count and the object after it -> crash at 0x5C9917.
 *
 *  Every instruction that addresses these arrays carries the address as a 32-bit field
 *  (absolute, or base+index with a 32-bit displacement), so it is patched in place to the

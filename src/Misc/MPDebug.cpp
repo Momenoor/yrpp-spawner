@@ -49,7 +49,7 @@ DEFINE_PATCH_TYPED(DWORD, 0x542810, 462 /* 432 */); // frame sync packets per se
 DEFINE_HOOK(0x55F667, MPDebugPrint_DrawEventQueueDelay, 0x5)
 {
 	// The overwritten instruction is "mov ecx, offset IPXManagerClass::Instance"; do it here so it
-	// follows the 10-player relocation (Spawner.Connections.cpp cannot patch a hooked instruction).
+	// follows the relocated network manager (Spawner.Connections.cpp cannot patch a hooked instruction).
 	enum { SkipMovEcx = 0x55F66C };
 	R->ECX(IPXConnections::Instance());
 

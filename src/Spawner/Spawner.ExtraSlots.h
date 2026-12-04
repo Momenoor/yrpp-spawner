@@ -1,9 +1,9 @@
 /**
-*  yrpp-spawner – 10-player extension (prototype)
+*  yrpp-spawner – player-count extension: AI players 9..SPAWNER_MAX_PLAYERS
 *
 *  The engine keeps AI player setup in GameModeOptionsClass::AISlots, five int[8]
 *  arrays inside a global struct, so they cannot be enlarged in place.
-*  AI slots 9 and 10 are stored here instead, and ScenarioClass::AssignHouses is
+*  AI slots 9 and above are stored here instead, and ScenarioClass::AssignHouses is
 *  made to run its own AI-house loop a second time over them (see the .cpp).
 */
 
