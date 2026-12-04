@@ -22,6 +22,7 @@
 
 #include <CCINIClass.h>
 #include <Ext/INIClass/Body.h>
+#include <Utilities/Debug.h>
 
 void SpawnerConfig::LoadFromINIFile(CCINIClass* pINI)
 {
@@ -123,7 +124,7 @@ void SpawnerConfig::LoadFromINIFile(CCINIClass* pINI)
 	}
 }
 
-const char* PlayerSectionArray[8] = {
+const char* PlayerSectionArray[SPAWNER_MAX_PLAYERS] = {
 	"Settings",
 	"Other1",
 	"Other2",
@@ -131,10 +132,14 @@ const char* PlayerSectionArray[8] = {
 	"Other4",
 	"Other5",
 	"Other6",
-	"Other7"
+	"Other7",
+	"Other8",
+	"Other9",
+	"Other10",
+	"Other11"
 };
 
-const char* MultiTagArray[8] = {
+const char* MultiTagArray[SPAWNER_MAX_PLAYERS] = {
 	"Multi1",
 	"Multi2",
 	"Multi3",
@@ -142,10 +147,14 @@ const char* MultiTagArray[8] = {
 	"Multi5",
 	"Multi6",
 	"Multi7",
-	"Multi8"
+	"Multi8",
+	"Multi9",
+	"Multi10",
+	"Multi11",
+	"Multi12"
 };
 
-const char* AlliancesSectionArray[8] = {
+const char* AlliancesSectionArray[SPAWNER_MAX_PLAYERS] = {
 	"Multi1_Alliances",
 	"Multi2_Alliances",
 	"Multi3_Alliances",
@@ -153,10 +162,14 @@ const char* AlliancesSectionArray[8] = {
 	"Multi5_Alliances",
 	"Multi6_Alliances",
 	"Multi7_Alliances",
-	"Multi8_Alliances"
+	"Multi8_Alliances",
+	"Multi9_Alliances",
+	"Multi10_Alliances",
+	"Multi11_Alliances",
+	"Multi12_Alliances"
 };
 
-const char* AlliancesTagArray[8] = {
+const char* AlliancesTagArray[SPAWNER_MAX_PLAYERS] = {
 	"HouseAllyOne",
 	"HouseAllyTwo",
 	"HouseAllyThree",
@@ -164,14 +177,25 @@ const char* AlliancesTagArray[8] = {
 	"HouseAllyFive",
 	"HouseAllySix",
 	"HouseAllySeven",
-	"HouseAllyEight"
+	"HouseAllyEight",
+	"HouseAllyNine",
+	"HouseAllyTen",
+	"HouseAllyEleven",
+	"HouseAllyTwelve"
 };
+
+static_assert(std::size(PlayerSectionArray) == SPAWNER_MAX_PLAYERS);
+static_assert(std::size(MultiTagArray) == SPAWNER_MAX_PLAYERS);
+static_assert(std::size(AlliancesSectionArray) == SPAWNER_MAX_PLAYERS);
+static_assert(std::size(AlliancesTagArray) == SPAWNER_MAX_PLAYERS);
 
 void SpawnerConfig::PlayerConfig::LoadFromINIFile(CCINIClass* pINI, int index)
 {
-	if (!pINI || index >= 8)
+	if (!pINI || index >= SPAWNER_MAX_PLAYERS)
 		return;
 
+	// Slots 9-10 ([Other8]/[Other9]) can be human: the network manager holds 9 connections
+	// (Spawner.Connections.cpp) and human house order is deterministic (Spawner.ExtraSlots.cpp).
 	const char* pSection = PlayerSectionArray[index];
 	const char* pMultiTag = MultiTagArray[index];
 
@@ -200,7 +224,7 @@ void SpawnerConfig::PlayerConfig::LoadFromINIFile(CCINIClass* pINI, int index)
 
 void SpawnerConfig::HouseConfig::LoadFromINIFile(CCINIClass* pINI, int index)
 {
-	if (!pINI || index >= 8)
+	if (!pINI || index >= SPAWNER_MAX_PLAYERS)
 		return;
 
 	const char* pAlliancesSection = AlliancesSectionArray[index];
@@ -213,7 +237,7 @@ void SpawnerConfig::HouseConfig::LoadFromINIFile(CCINIClass* pINI, int index)
 
 	if (pINI->GetSection(pAlliancesSection))
 	{
-		for (int i = 0; i < 8; i++)
+		for (int i = 0; i < SPAWNER_MAX_PLAYERS; i++)
 			this->Alliances[i] = pINI->ReadInteger(pAlliancesSection, AlliancesTagArray[i], this->Alliances[i]);
 	}
 }

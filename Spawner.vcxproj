@@ -45,6 +45,7 @@
     <ClCompile Include="$(ThisDir)\src\Misc\MPDebug.cpp" />
     <ClCompile Include="$(ThisDir)\src\Misc\NoCD.cpp" />
     <ClCompile Include="$(ThisDir)\src\Misc\Observers.cpp" />
+    <ClCompile Include="$(ThisDir)\src\Misc\Observers.Sidebar.cpp" />
     <ClCompile Include="$(ThisDir)\src\Misc\Observers.Visibility.cpp" />
     <ClCompile Include="$(ThisDir)\src\Misc\QuickExit.cpp" />
     <ClCompile Include="$(ThisDir)\src\Misc\Radar.CameraDrag.cpp" />
@@ -65,6 +66,15 @@
     <ClCompile Include="$(ThisDir)\src\Spawner\QuickMatch.cpp" />
     <ClCompile Include="$(ThisDir)\src\Spawner\RandomMap.cpp" />
     <ClCompile Include="$(ThisDir)\src\Spawner\Spawner.Config.cpp" />
+    <ClCompile Include="$(ThisDir)\src\Spawner\Spawner.Connections.cpp" />
+    <ClCompile Include="$(ThisDir)\src\Spawner\Spawner.WaitDialog.cpp" />
+    <ClCompile Include="$(ThisDir)\src\Spawner\Spawner.ScoreDialog.cpp" />
+    <ClCompile Include="$(ThisDir)\src\Spawner\Spawner.DiplomacyDialog.cpp" />
+    <ClCompile Include="$(ThisDir)\src\Spawner\Spawner.RowDialog.cpp" />
+    <ClCompile Include="$(ThisDir)\src\Spawner\Spawner.MapHeader.cpp" />
+    <ClCompile Include="$(ThisDir)\src\Spawner\Spawner.PlayerAt.cpp" />
+    <ClCompile Include="$(ThisDir)\src\Spawner\Spawner.ExtraSlots.cpp" />
+    <ClCompile Include="$(ThisDir)\src\Spawner\Spawner.ScoreArrays.cpp" />
     <ClCompile Include="$(ThisDir)\src\Spawner\Spawner.cpp" />
     <ClCompile Include="$(ThisDir)\src\Spawner\Spawner.Hook.cpp" />
     <ClCompile Include="$(ThisDir)\src\Spawner\Statistics.cpp" />
@@ -74,6 +84,8 @@
     <!-- Utilities -->
     <ClCompile Include="$(ThisDir)\src\Utilities\Debug.cpp" />
     <ClCompile Include="$(ThisDir)\src\Utilities\Patch.cpp" />
+    <ClCompile Include="$(ThisDir)\src\Utilities\PatchSet.cpp" />
+    <ClCompile Include="$(ThisDir)\src\Utilities\DialogTemplate.cpp" />
   </ItemGroup>
   <!-- Header files -->
   <ItemGroup>
@@ -88,6 +100,7 @@
     <ClInclude Include="$(ThisDir)\src\CnCNetYR\Ra2Mode.h" />
     <!-- Misc -->
     <ClInclude Include="$(ThisDir)\src\Misc\Bugfixes.Desyncs.h" />
+    <ClInclude Include="$(ThisDir)\src\Misc\Observers.Sidebar.h" />
     <!-- Misc/Blowfish -->
     <ClInclude Include="$(ThisDir)\src\Misc\Blowfish\blowfish.h" />
     <!-- Spawner -->
@@ -95,6 +108,13 @@
     <ClInclude Include="$(ThisDir)\src\Spawner\ProtocolZero.h" />
     <ClInclude Include="$(ThisDir)\src\Spawner\ProtocolZero.LatencyLevel.h" />
     <ClInclude Include="$(ThisDir)\src\Spawner\Spawner.Config.h" />
+    <ClInclude Include="$(ThisDir)\src\Spawner\Spawner.Connections.h" />
+    <ClInclude Include="$(ThisDir)\src\Spawner\Spawner.WaitDialog.h" />
+    <ClInclude Include="$(ThisDir)\src\Spawner\Spawner.ScoreDialog.h" />
+    <ClInclude Include="$(ThisDir)\src\Spawner\Spawner.DiplomacyDialog.h" />
+    <ClInclude Include="$(ThisDir)\src\Spawner\Spawner.RowDialog.h" />
+    <ClInclude Include="$(ThisDir)\src\Spawner\Spawner.ExtraSlots.h" />
+    <ClInclude Include="$(ThisDir)\src\Spawner\Spawner.ScoreArrays.h" />
     <ClInclude Include="$(ThisDir)\src\Spawner\Spawner.h" />
     <!-- UI -->
     <!-- Utilities -->
@@ -102,6 +122,8 @@
     <ClInclude Include="$(ThisDir)\src\Utilities\DumperTypes.h" />
     <ClInclude Include="$(ThisDir)\src\Utilities\Macro.h" />
     <ClInclude Include="$(ThisDir)\src\Utilities\Patch.h" />
+    <ClInclude Include="$(ThisDir)\src\Utilities\PatchSet.h" />
+    <ClInclude Include="$(ThisDir)\src\Utilities\DialogTemplate.h" />
   </ItemGroup>
   <Import Project="$(PrivateDir)\SpawnerPrivate.props"
           Condition="$(Configuration.Contains('Hardened'))"/>

@@ -22,6 +22,7 @@
 #include <Surface.h>
 #include <ColorScheme.h>
 #include <IPXManagerClass.h>
+#include <Spawner/Spawner.Connections.h>
 #include <algorithm>
 
 // Fixes text layout in the MPDebug panel
@@ -47,9 +48,14 @@ DEFINE_PATCH_TYPED(DWORD, 0x542810, 462 /* 432 */); // frame sync packets per se
 
 DEFINE_HOOK(0x55F667, MPDebugPrint_DrawEventQueueDelay, 0x5)
 {
+	// The overwritten instruction is "mov ecx, offset IPXManagerClass::Instance"; do it here so it
+	// follows the 10-player relocation (Spawner.Connections.cpp cannot patch a hooked instruction).
+	enum { SkipMovEcx = 0x55F66C };
+	R->ECX(IPXConnections::Instance());
+
 	const auto delay = *reinterpret_cast<const int*>(0x8373A0);
 	if (delay == -1)
-		return 0;
+		return SkipMovEcx;
 
 	Point2D result;
 	const Point2D location { 0, 392 };
@@ -58,7 +64,7 @@ DEFINE_HOOK(0x55F667, MPDebugPrint_DrawEventQueueDelay, 0x5)
 		location, ColorScheme::Array[ColorScheme::Grey], nullptr,
 		TextPrintType::Efnt | TextPrintType::NoShadow, delay / 1000.0);
 
-	return 0;
+	return SkipMovEcx;
 }
 DEFINE_JUMP(LJMP, 0x55F1F8, 0x55F280); // Draw the event queue delay inside the panel, after its background and LNFT.
 
@@ -69,7 +75,7 @@ DEFINE_HOOK(0x55F2E5, MPDebugPrint_TranslucentBackground, 0x6)
 	LEA_STACK(RectangleStruct*, pRect, STACK_OFFSET(0x230, -0x218));
 
 	// Up to 8 columns (7 remote players + 1 general statistics column), 100 pixels each.
-	const int columnCount = 1 + IPXManagerClass::Instance.NumConnections;
+	const int columnCount = 1 + IPXConnections::Instance()->NumConnections;
 	pRect->Width = std::min(pSurface->GetWidth(), 100 * std::max(2, columnCount));
 
 	ColorStruct color { 0, 0, 0 };

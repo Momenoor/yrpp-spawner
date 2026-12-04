@@ -18,6 +18,8 @@
 */
 
 #include "Spawner.h"
+#include "Spawner.Connections.h"
+#include <IPXManagerClass.h>
 #include <Utilities/Macro.h>
 
 namespace QuickMatch
@@ -57,7 +59,14 @@ DEFINE_HOOK(0x64B156, ModeLessDialog_64AE50_HideName, 0x9)
 DEFINE_HOOK(0x648EA8, WaitForPlayers_HideName, 0x6)
 {
 	if ((Spawner::Enabled && Spawner::GetConfig()->QuickMatch) == false)
-		return 0;
+	{
+		// Overwritten code: mov ecx, offset IPXManagerClass::Instance; push eax; call Connection_Name.
+		// Done here so it follows the 10-player relocation (Spawner.Connections.cpp).
+		GET(int, connectionId, EAX);
+		using ConnectionNameFn = DWORD(__thiscall*)(IPXManagerClass*, int);
+		R->EAX(reinterpret_cast<ConnectionNameFn>(0x540FC0)(IPXConnections::Instance(), connectionId));
+		return 0x648EB3;
+	}
 
 	R->EAX(QuickMatch::PlayerString);
 	return 0x648EB3;

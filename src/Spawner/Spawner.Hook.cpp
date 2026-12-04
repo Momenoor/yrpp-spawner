@@ -19,6 +19,12 @@
 
 #include "NetHack.h"
 #include "Spawner.h"
+#include "Spawner.ScoreArrays.h"
+#include "Spawner.Connections.h"
+#include "Spawner.WaitDialog.h"
+#include "Spawner.ScoreDialog.h"
+#include "Spawner.DiplomacyDialog.h"
+#include <Misc/Observers.Sidebar.h>
 #include <Utilities/Debug.h>
 #include <Utilities/Macro.h>
 
@@ -49,7 +55,25 @@ DEFINE_HOOK(0x6BD7C5, WinMain_SpawnerInit, 0x6)
 
 			Patch::Apply_LJMP(0x5D74A0, 0x5D7570);   // MPGameModeClass_AllyTeams
 			Patch::Apply_LJMP(0x501721, 0x501736);   // HouseClass_ComputerParanoid
+
+			// 10-player extension: end-of-game score arrays.
+			ScoreArrays::Apply();
 		}
+
+		// 10-player extension: room for 9 network connections.
+		IPXConnections::Apply();
+
+		// 10-player extension: rows 9-10 in the "waiting for players" dialog.
+		WaitDialog::Apply();
+
+		// 10-player extension: rows 9-10 in the multiplayer score dialog.
+		ScoreDialog::Apply();
+
+		// 10-player extension: rows 9-10 in the diplomacy dialog, 10 chat flags.
+		DiplomacyDialog::Apply();
+
+		// Player-count extension: a spectator sidebar card for every player.
+		ObserverSidebar::Apply();
 
 		{ // NetHack
 			Patch::Apply_CALL(0x7B3D75, NetHack::SendTo);   // UDPInterfaceClass::Message_Handler

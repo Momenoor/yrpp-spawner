@@ -169,7 +169,8 @@ DEFINE_HOOK(0x6A557A, SidebarClass__InitIO, 0x5)
 #pragma endregion Curent player is Observer
 
 #pragma region Show house on Observer sidebar
-bool inline ShowHouseOnObserverSidebar(HouseClass* pHouse)
+// also used by Observers.Sidebar.cpp (cards for more than 8 players)
+bool ShowHouseOnObserverSidebar(HouseClass* pHouse)
 {
 	if (pHouse->Type->MultiplayPassive)
 		return false;

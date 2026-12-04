@@ -26,6 +26,7 @@
 #include <HouseClass.h>
 #include <SessionClass.h>
 #include <IPXManagerClass.h>
+#include <Spawner/Spawner.Connections.h>
 
 bool ProtocolZero::Enable = false;
 int ProtocolZero::NextSendFrame = -1;
@@ -48,7 +49,7 @@ void ProtocolZero::SendResponseTime2()
 	if (ProtocolZero::NextSendFrame >= currentFrame)
 		return;
 
-	const int ipxResponseTime = IPXManagerClass::Instance.ResponseTime();
+	const int ipxResponseTime = IPXConnections::Instance()->ResponseTime();
 	if (ipxResponseTime <= -1)
 		return;
 
@@ -86,11 +87,13 @@ void ProtocolZero::HandleResponseTime2(EventExt* event)
 		return;
 	}
 
-	static int32_t PlayerMaxAheads[8] = { 0, 0, 0, 0, 0, 0, 0, 0 };
-	static uint8_t PlayerLatencyMode[8] = { 0, 0, 0, 0, 0, 0, 0, 0 };
-	static int32_t PlayerLastTimingFrame[8] = { 0, 0, 0, 0, 0, 0, 0, 0 };
+	static int32_t PlayerMaxAheads[SPAWNER_MAX_PLAYERS] = { };
+	static uint8_t PlayerLatencyMode[SPAWNER_MAX_PLAYERS] = { };
+	static int32_t PlayerLastTimingFrame[SPAWNER_MAX_PLAYERS] = { };
 
 	int32_t houseIndex = event->HouseIndex;
+	if (houseIndex < 0 || houseIndex >= SPAWNER_MAX_PLAYERS)
+		return;
 	PlayerMaxAheads[houseIndex] = (int32_t)event->ResponseTime2.MaxAhead;
 	PlayerLatencyMode[houseIndex] = event->ResponseTime2.LatencyLevel;
 	PlayerLastTimingFrame[houseIndex] = event->Frame;

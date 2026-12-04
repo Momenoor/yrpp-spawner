@@ -22,6 +22,7 @@
 #include "NetHack.h"
 #include "ProtocolZero.h"
 #include "ProtocolZero.LatencyLevel.h"
+#include "Spawner.ExtraSlots.h"
 #include <Utilities/Debug.h>
 #include <Utilities/DumperTypes.h>
 #include <Misc/Bugfixes.Desyncs.h>
@@ -30,6 +31,7 @@
 #include <GameStrings.h>
 #include <HouseClass.h>
 #include <IPXManagerClass.h>
+#include <Spawner/Spawner.Connections.h>
 #include <LoadOptionsClass.h>
 #include <WWMessageBox.h>
 #include <MPGameModeClass.h>
@@ -148,7 +150,7 @@ void Spawner::AssignHouses()
 		{
 			pHouse->StartingPoint = (nSpawnLocations < 0)
 				? -2
-				: std::clamp(nSpawnLocations, 0, 7);
+				: std::clamp(nSpawnLocations, 0, SPAWNER_MAX_PLAYERS - 1);
 		}
 		else
 		{
@@ -236,17 +238,36 @@ bool Spawner::StartScenario(const char* pScenarioName)
 
 	{ // Added AI Players
 		const auto pAISlots = &pGameModeOptions->AISlots;
-		for (char slotIndex = 0; slotIndex < (char)std::size(pAISlots->Allies); ++slotIndex)
+		static_assert(std::size(decltype(pAISlots->Allies){}) == SPAWNER_ENGINE_SLOTS);
+
+		ExtraSlots::Clear();
+		for (char slotIndex = 0; slotIndex < (char)std::size(Spawner::Config->Players); ++slotIndex)
 		{
 			const auto pPlayerConfig = &Spawner::Config->Players[slotIndex];
 			if (pPlayerConfig->IsHuman)
 				continue;
 
-			pAISlots->Difficulties[slotIndex] = pPlayerConfig->Difficulty;
-			pAISlots->Countries[slotIndex]    = pPlayerConfig->Country;
-			pAISlots->Colors[slotIndex]       = pPlayerConfig->Color;
-			pAISlots->Allies[slotIndex]       = -1;
+			if (slotIndex < SPAWNER_ENGINE_SLOTS)
+			{
+				pAISlots->Difficulties[slotIndex] = pPlayerConfig->Difficulty;
+				pAISlots->Countries[slotIndex]    = pPlayerConfig->Country;
+				pAISlots->Colors[slotIndex]       = pPlayerConfig->Color;
+				pAISlots->Allies[slotIndex]       = -1;
+			}
+			else
+			{
+				// 9th/10th player: kept outside the engine's 8-wide arrays,
+				// created by the ScenarioClass_AssignHouses_ExtraAISlots hook.
+				auto& extra = ExtraSlots::Slots[slotIndex - SPAWNER_ENGINE_SLOTS];
+				extra.Difficulty = pPlayerConfig->Difficulty;
+				extra.Country    = pPlayerConfig->Country;
+				extra.Color      = pPlayerConfig->Color;
+				extra.Ally       = -1;
+			}
 		}
+
+		if (const int extra = ExtraSlots::NumUsed())
+			Debug::Log("[Spawner] %d AI player(s) above slot %d queued for the extra-slots hook\n", extra, SPAWNER_ENGINE_SLOTS);
 	}
 
 	{ // Added Human Players
@@ -435,7 +456,7 @@ void Spawner::InitNetwork()
 	UDPInterfaceClass::Instance->StartListening();
 	UDPInterfaceClass::Instance->DiscardInBuffers();
 	UDPInterfaceClass::Instance->DiscardOutBuffers();
-	IPXManagerClass::Instance.SetTiming(60, -1, 600, 1);
+	IPXConnections::Instance()->SetTiming(60, -1, 600, 1);
 
 	Game::Network::PlanetWestwoodStartTime = time(NULL);
 	Game::Network::GameStockKeepingUnit = 0x2901;

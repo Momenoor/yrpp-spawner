@@ -15,10 +15,12 @@
 */
 
 #include <winsock.h>
+#include "Spawner.Config.h"
 
 struct ListAddress
 {
-	static ListAddress Array[8];
+	// One entry per remote player (player slots 1..SPAWNER_MAX_PLAYERS-1).
+	static ListAddress Array[SPAWNER_MAX_PLAYERS - 1];
 
 	u_short Port;
 	u_long  Ip;

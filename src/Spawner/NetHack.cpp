@@ -22,7 +22,7 @@
 #include <winsock.h>
 #pragma comment(lib, "wsock32.lib")
 
-ListAddress ListAddress::Array[8] = {};
+ListAddress ListAddress::Array[SPAWNER_MAX_PLAYERS - 1] = {};
 
 bool NetHack::RequirePortMatch = false;
 
@@ -43,7 +43,7 @@ int WINAPI NetHack::SendTo(
 	const int index = dest_addr->sin_addr.s_addr - 1;
 
 	// validate index
-	if (index >= 8 || index < 0)
+	if (index >= (int)std::size(ListAddress::Array) || index < 0)
 		return -1;
 
 	const auto player = ListAddress::Array[index];

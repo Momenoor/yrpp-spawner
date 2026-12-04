@@ -20,7 +20,17 @@
 #pragma once
 #include <Main.h>
 
+#include <algorithm>
+#include <iterator>
+
 class CCINIClass;
+
+// Player-count extension (8 -> 12).
+// SPAWNER_MAX_PLAYERS: player slots read from spawn.ini.
+// SPAWNER_ENGINE_SLOTS: slots that fit in the engine's own fixed arrays (AISlots etc).
+// Slots >= SPAWNER_ENGINE_SLOTS are AI-only and handled by the hooks in Spawner.ExtraSlots.cpp.
+constexpr int SPAWNER_MAX_PLAYERS = 12;
+constexpr int SPAWNER_ENGINE_SLOTS = 8;
 
 class SpawnerConfig
 {
@@ -60,15 +70,16 @@ class SpawnerConfig
 		int SpawnLocations;
 		double CreditsFactor;
 		int HandicapDifficulty;
-		int Alliances[8];
+		int Alliances[SPAWNER_MAX_PLAYERS];
 
 		HouseConfig()
 			: IsObserver { false }
 			, SpawnLocations { -2 }
 			, CreditsFactor { 1.0 }
 			, HandicapDifficulty { -1 }
-			, Alliances { -1, -1, -1, -1, -1, -1, -1, -1 }
-		{ }
+		{
+			std::fill(std::begin(Alliances), std::end(Alliances), -1);
+		}
 
 		void LoadFromINIFile(CCINIClass* pINI, int index);
 	};
@@ -135,10 +146,10 @@ public:
 	int  ListenPort;
 
 	// Players Options
-	PlayerConfig Players[8];
+	PlayerConfig Players[SPAWNER_MAX_PLAYERS];
 
 	// Houses Options
-	HouseConfig Houses[8];
+	HouseConfig Houses[SPAWNER_MAX_PLAYERS];
 
 	// Extended Options
 	bool Ra2Mode;
@@ -211,31 +222,9 @@ public:
 		, TunnelPort { 0 }
 		, ListenPort { 1234 }
 
-		// Players Options
-		, Players {
-			PlayerConfig(),
-			PlayerConfig(),
-			PlayerConfig(),
-			PlayerConfig(),
-
-			PlayerConfig(),
-			PlayerConfig(),
-			PlayerConfig(),
-			PlayerConfig()
-		}
-
-		// Houses Options
-		, Houses {
-			HouseConfig(),
-			HouseConfig(),
-			HouseConfig(),
-			HouseConfig(),
-
-			HouseConfig(),
-			HouseConfig(),
-			HouseConfig(),
-			HouseConfig()
-		}
+		// Players / Houses Options: default-constructed (SPAWNER_MAX_PLAYERS each)
+		, Players { }
+		, Houses { }
 
 		// Extended Options
 		, Ra2Mode { false }
